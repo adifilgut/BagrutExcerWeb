@@ -282,7 +282,7 @@ const starsOf=p=>p==null?0:p>=90?3:p>=70?2:p>=40?1:0;
 const starHTML=n=>`<span class="stars" role="img" aria-label="${n} מתוך 3 כוכבים">${'★'.repeat(n)}<span class="o">${'★'.repeat(3-n)}</span></span>`;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
-function hud(){$('hud').hidden=!U;if(!U)return;$('who').innerHTML=U.teacher?'<b>מצב מורה</b>':`${U.cls?esc(U.cls)+' · ':''}מספר <b>${esc(U.id)}</b>`;$('cc').hidden=!!U.teacher;$('pts').textContent=S.pts;$('streak').textContent=S.streak}
+function hud(){$('hud').hidden=!U;if(!U)return;$('who').innerHTML=U.teacher?'<b>מצב מורה</b>':U.name?`שלום, <b><bdi>${esc(U.name)}</bdi></b>`:'שלום!';$('cc').hidden=!!U.teacher;$('pts').textContent=S.pts;$('streak').textContent=S.streak}
 
 /* sending */
 const QK='bagrut2:queue';let sending=false;
@@ -315,7 +315,7 @@ const qName=q=>`${X[q].topic==='proof'?'הוכחה, ':''}${X[q].heb} (${X[q].yea
 let view=null;
 /* home */
 function home(){if(!U)return login();view=home;cur=null;ps=null;
- app.innerHTML=`<h1 style="font-size:36px;font-weight:900">${U.name?`שלום, <bdi>${esc(U.name)}</bdi>!<br>`:''}מה מתרגלים היום?</h1><div class="qgrid">${TOPICS.map(([n,id])=>id?`<button class="qcard" data-t="${id}"><h3>${n}</h3><span class="st">${QS(id).length} ${id==='proof'||id==='clos'?'הוכחות':'שאלות'} · השלמת ${QS(id).filter(q=>best(q)!=null).length}</span></button>`:`<div class="qcard soon"><h3>${n}</h3><span class="st">בקרוב</span></div>`).join('')}</div>`;app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tcur=b.dataset.t;topic()});scrollTo(0,0)}
+ app.innerHTML=`<h1 style="font-size:36px;font-weight:900">מה מתרגלים היום?</h1><div class="qgrid">${TOPICS.map(([n,id])=>id?`<button class="qcard" data-t="${id}"><h3>${n}</h3><span class="st">${QS(id).length} ${id==='proof'||id==='clos'?'הוכחות':'שאלות'} · השלמת ${QS(id).filter(q=>best(q)!=null).length}</span></button>`:`<div class="qcard soon"><h3>${n}</h3><span class="st">בקרוב</span></div>`).join('')}</div>`;app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tcur=b.dataset.t;topic()});scrollTo(0,0)}
 function topic(){view=topic;cur=null;ps=null;
  app.innerHTML=`<button class="crumb" id="bk">→ כל הנושאים</button><h1 style="font-size:36px;font-weight:900">${TN(tcur)}</h1><p>${TOPICS.find(x=>x[1]===tcur)[2]} השאלות מסודרות מהקלה לקשה. אפשר לבחור כל שאלה, ואפשר לפתור אותה שוב.</p><div class="qgrid">${QS(tcur).map(q=>{const c=X[q],r=R(q),b=best(q),n=(S.hist[q]||[]).length;return `<button class="qcard" data-q="${q}"><span class="lvl">${LV[c.lvl]}</span><span class="yr">${c.year}</span><span class="st">${c.heb} · ${c.qn}</span><span class="f">${c.f}</span>${c.short?`<span class="st">${c.short}</span>`:''}${starHTML(starsOf(b))}<span class="st">${r&&!r.fin?'באמצע: '+ST(q)[r.stage][1]:b==null?'עוד לא התחלת':''}${b!=null?` הציון הטוב ביותר: ${b}%${n>1?` (${n} פעמים)`:''}`:''}</span></button>`}).join('')}</div>`;
  $('bk').onclick=home;app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>open(b.dataset.q));scrollTo(0,0)}
