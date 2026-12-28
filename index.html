@@ -297,14 +297,17 @@ addEventListener('online',flush);setInterval(flush,45000);
 /* login */
 async function api(p){const a=await fetch(CFG.SCRIPT_URL+'?'+new URLSearchParams(p));return a.json()}
 async function login(){view=null;U=null;cur=null;ps=null;hud();app.innerHTML=`<form class="login" id="lf"><h1>שלום!</h1><p>כאן מתרגלים שאלות בגרות, שלב אחר שלב. נתקעתם? בכל שלב יש רמז והסבר.</p><div id="cw" hidden><label for="cls">כיתה</label><select id="cls"></select></div><label for="code">קוד הכניסה שלך</label><input id="code" autocomplete="off" maxlength="20" dir="auto" required><div class="fb bad" id="le" role="alert"></div><div class="row"><button class="btn" id="lgo">כניסה</button></div></form>`;
- let classes=[''];const err=t=>{$('le').className='fb bad show';$('le').textContent=t};
- $('lf').onsubmit=async e=>{e.preventDefault();const code=$('code').value.trim().toUpperCase(),cls=$('cls').value||classes[0]||'';if(!code)return;
-  $('lgo').disabled=true;let ok=false,net=true,teacher=false,id=code,name='';try{if(DEMO){teacher=hx('teacher|'+code)==='90bdb1183afaf7d4';ok=teacher||/^([1-9]|10)$/.test(code)}else{const a=await api({action:'check',cls,code});ok=a.ok;teacher=!!a.teacher;id=a.id;name=a.name||''}}catch(x){net=false}
-  if(!$('lgo'))return;$('lgo').disabled=false;if(!net)return err('אין חיבור לגיליון. בדקו את האינטרנט ונסו שוב.');if(!ok)return err(DEMO?'במצב ניסיון נכנסים עם מספר בין 1 ל־10.':'הקוד לא נמצא ברשימה. בדקו שהקלדתם נכון. שכחתם? המורה יכול לראות את הקוד שבחרתם.');
+ let classes=[''],cp=null;const err=t=>{$('le').className='fb bad show';$('le').textContent=t};
+ /* the class list must be here before a code is checked: without a class the code is not found */
+ const load=()=>cp||(cp=api({action:'classes'}).then(j=>{classes=j.classes&&j.classes.length?j.classes:[''];const s=$('cls');if(s){s.innerHTML=classes.map(c=>`<option>${esc(c)}</option>`).join('');$('cw').hidden=classes.length<2}}).catch(e=>{cp=null;throw e}));
+ $('lf').onsubmit=async e=>{e.preventDefault();const code=$('code').value.trim().toUpperCase();if(!code)return;const go=$('lgo'),back=()=>{go.disabled=false;go.textContent='כניסה'};go.disabled=true;go.textContent='בודק…';$('le').className='fb bad';
+  if(!DEMO){const chosen=!$('cw').hidden;try{await load()}catch(x){if(!go.isConnected)return;back();return err('אין חיבור לגיליון. בדקו את האינטרנט ונסו שוב.')}if(!go.isConnected)return;if(!chosen&&classes.length>1){back();return err('בחרו כיתה ולחצו שוב על "כניסה".')}}
+  const cls=$('cls').value||classes[0]||'';let ok=false,net=true,teacher=false,id=code,name='';try{if(DEMO){teacher=hx('teacher|'+code)==='90bdb1183afaf7d4';ok=teacher||/^([1-9]|10)$/.test(code)}else{const a=await api({action:'check',cls,code});ok=a.ok;teacher=!!a.teacher;id=a.id;name=a.name||''}}catch(x){net=false}
+  if(!go.isConnected)return;back();if(!net)return err('אין חיבור לגיליון. בדקו את האינטרנט ונסו שוב.');if(!ok)return err(DEMO?'במצב ניסיון נכנסים עם מספר בין 1 ל־10.':'הקוד לא נמצא ברשימה. בדקו שהקלדתם נכון. שכחתם? המורה יכול לראות את הקוד שבחרתם.');
   if(teacher)return enter({cls:'',code,teacher:true});
   enter({cls,code,id,name})};
  $('code').focus();
- if(!DEMO){try{classes=(await api({action:'classes'})).classes||[''];const s=$('cls');if(s){s.innerHTML=classes.map(c=>`<option>${esc(c)}</option>`).join('');$('cw').hidden=classes.length<2}}catch(e){if($('le'))err('אין כרגע חיבור לגיליון. נסו לרענן את הדף.')}}
+ if(!DEMO)load().catch(()=>{});
 }
 function enter(u){U=u;S=store.get(lsk());if(!S||!S.res)S=fresh();try{sessionStorage.setItem('bagrut2',JSON.stringify(u))}catch(e){}hud();home();flush().then(sync)}
 
