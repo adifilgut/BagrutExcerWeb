@@ -302,8 +302,7 @@ async function login(){view=null;U=null;cur=null;ps=null;hud();app.innerHTML=`<f
   $('lgo').disabled=true;let ok=false,net=true,teacher=false,id=code;try{if(DEMO){teacher=hx('teacher|'+code)==='90bdb1183afaf7d4';ok=teacher||/^([1-9]|10)$/.test(code)}else{const a=await api({action:'check',cls,code});ok=a.ok;teacher=!!a.teacher;id=a.id}}catch(x){net=false}
   if(!$('lgo'))return;$('lgo').disabled=false;if(!net)return err('אין חיבור לגיליון. בדקו את האינטרנט ונסו שוב.');if(!ok)return err(DEMO?'במצב ניסיון נכנסים עם מספר בין 1 ל־10.':'הקוד לא נמצא ברשימה. בדקו שהקלדתם נכון. שכחתם? המורה יכול לראות את הקוד שבחרתם.');
   if(teacher)return enter({cls:'',code,teacher:true});
-  app.innerHTML=`<div class="login"><h1>נכנסת כמספר ${m(esc(id))}${cls?' בכיתה '+esc(cls):''}. נכון?</h1><p>התרגול נרשם על המספר הזה, ולכן חשוב לבדוק.</p><div class="row"><button class="btn" id="yes">כן, זה אני</button><button class="btn g" id="no">לא, לחזור</button></div></div>`;
-  $('no').onclick=login;$('yes').onclick=()=>enter({cls,code,id})};
+  enter({cls,code,id})};
  $('code').focus();
  if(!DEMO){try{classes=(await api({action:'classes'})).classes||[''];const s=$('cls');if(s){s.innerHTML=classes.map(c=>`<option>${esc(c)}</option>`).join('');$('cw').hidden=classes.length<2}}catch(e){if($('le'))err('אין כרגע חיבור לגיליון. נסו לרענן את הדף.')}}
 }
